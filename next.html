@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甜觅世界 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "黑体", sans-serif;
+        }
+
+        body {
+            background-color: #fff9f0;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background-color: #ffeed9;
+            border-bottom: 4px solid #000;
+            padding: 15px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            transform: rotate(-1deg);
+            cursor: pointer;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 3px solid #000;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 8px 14px;
+            border: 3px solid #000;
+            background: #fff;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 【核心优化】世界热点板块 - 更小尺寸+更整齐排版 */
+        .world-hot {
+            max-width: 1200px; /* 缩小最大宽度，更紧凑 */
+            margin: 50px auto 40px;
+            padding: 0 20px;
+        }
+        .hot-card {
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 15px;
+            box-shadow: 4px 4px 0 #000;
+            padding: 20px; /* 增加内边距，避免内容贴边 */
+            overflow: hidden;
+        }
+        .hot-title {
+            font-size: 28px; /* 缩小标题字号 */
+            font-weight: 900;
+            text-align: center;
+            margin: 0 0 25px 0; /* 调整间距 */
+            transform: rotate(-1deg);
+            color: #e67e22;
+        }
+        /* 封面式布局 - 优化间距+缩小尺寸 */
+        .hot-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px; /* 增加间隙，区分每个卡片 */
+            justify-content: center; /* 水平居中，更整齐 */
+        }
+        .hot-item {
+            flex: 0 1 300px; /* 固定宽度，不拉伸，更整齐 */
+            height: 280px; /* 大幅缩小高度，更精致 */
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border: 4px solid #000; /* 每个卡片独立边框，更清晰 */
+            border-radius: 10px; /* 圆角修饰 */
+            box-shadow: 3px 3px 0 #000; /* 轻微阴影，增加层次感 */
+        }
+        /* 封面图片容器 - 适配缩小后的尺寸 */
+        .hot-item-img {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.5s ease;
+        }
+        /* 鼠标悬浮图片放大（幅度减小，更柔和） */
+        .hot-item:hover .hot-item-img {
+            transform: scale(1.03);
+        }
+        /* 封面文字层 - 精简内边距，更紧凑 */
+        .hot-item-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px; /* 缩小内边距 */
+            background: rgba(255, 255, 255, 0.9); /* 提高不透明度，文字更清晰 */
+            border-top: 3px solid #000;
+        }
+        .hot-item-title {
+            font-size: 20px; /* 缩小标题 */
+            font-weight: 900;
+            margin-bottom: 5px;
+            color: #d35400;
+            transform: rotate(0); /* 取消旋转，更整齐 */
+            text-align: center; /* 文字居中，更整洁 */
+        }
+        .hot-item-desc {
+            font-size: 13px;
+            line-height: 1.4;
+            color: #333;
+            text-align: center; /* 描述文字居中 */
+            /* 仅显示2行文字，多余省略 */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* 跳转提示 - 居中显示 */
+        .hot-item-more {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #e67e22;
+            font-weight: bold;
+            text-align: center;
+            display: block; /* 独占一行 */
+        }
+
+        /* 核心：4个分类卡片一排展示 */
+        .category-container {
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .category-card {
+            flex: 1;
+            min-width: 220px;
+            max-width: 280px;
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 15px;
+            box-shadow: 4px 4px 0 #000;
+            transition: 0.3s;
+            text-align: center;
+            padding: 35px 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 6px 6px 0 #000;
+        }
+
+        .category-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            line-height: 1;
+        }
+
+        .category-title {
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            transform: rotate(-1deg);
+        }
+
+        .category-desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 10px 0;
+            width: 120px;
+            border: 3px solid #000;
+            background: #ffd79d;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 auto;
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .category-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 甜食人格测试模块 */
+        .personality-test {
+            max-width: 1000px;
+            margin: 80px auto 60px;
+            padding: 40px 30px;
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 15px;
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .test-title {
+            font-size: 32px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            transform: rotate(-1deg);
+            color: #e67e22;
+        }
+
+        .test-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .question-item {
+            padding: 20px;
+            border: 3px solid #000;
+            border-radius: 10px;
+            background: #fff9f0;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 8px 16px;
+            border: 3px solid #000;
+            background: #fff;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #000;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            background: #ffd79d;
+        }
+
+        .option-btn.selected {
+            background: #ffd79d;
+            box-shadow: none;
+            transform: translateY(2px);
+        }
+
+        .test-submit {
+            display: block;
+            margin: 0 auto;
+            padding: 12px 30px;
+            border: 3px solid #000;
+            background: #ff9a6c;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .test-submit:hover {
+            transform: scale(1.05);
+        }
+
+        .test-result {
+            margin-top: 30px;
+            padding: 20px;
+            border: 3px solid #000;
+            border-radius: 10px;
+            background: #ffeed9;
+            text-align: center;
+            display: none;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            transform: rotate(-1deg);
+        }
+
+        .result-desc {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* 用户留言面板 */
+        .message-board {
+            max-width: 1000px;
+            margin: 60px auto 80px;
+            padding: 40px 30px;
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 15px;
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .board-title {
+            font-size: 32px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            transform: rotate(-1deg);
+            color: #e67e22;
+        }
+
+        .message-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .message-name {
+            padding: 12px 15px;
+            border: 3px solid #000;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .message-content {
+            padding: 12px 15px;
+            border: 3px solid #000;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            min-height: 120px;
+        }
+
+        .message-submit {
+            align-self: flex-end;
+            padding: 10px 25px;
+            border: 3px solid #000;
+            background: #ff9a6c;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .message-submit:hover {
+            transform: scale(1.05);
+        }
+
+        .message-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .message-item {
+            padding: 20px;
+            border: 3px solid #000;
+            border-radius: 10px;
+            background: #fff9f0;
+        }
+
+        .message-name-tag {
+            font-weight: 900;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #e67e22;
+        }
+
+        .message-text {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+        }
+
+        /* 底部 */
+        .footer {
+            margin-top: 80px;
+            padding: 30px 20px;
+            background: #ffeed9;
+            border-top: 4px solid #000;
+            text-align: center;
+        }
+
+        .footer h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .footer p {
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* 适配小屏幕 */
+        @media (max-width: 1024px) {
+            .category-container {
+                gap: 20px;
+            }
+            .category-card {
+                max-width: 240px;
+            }
+            .personality-test, .message-board {
+                margin: 60px auto;
+                padding: 30px 20px;
+            }
+            .hot-item {
+                flex: 0 1 250px; /* 小屏幕缩小卡片宽度 */
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .category-card {
+                min-width: 180px;
+                max-width: 100%;
+            }
+            .navbar {
+                justify-content: center;
+            }
+            .test-title, .board-title {
+                font-size: 26px;
+            }
+            .question-text {
+                font-size: 16px;
+            }
+            .hot-item {
+                flex: 0 1 100%; /* 移动端全屏宽度 */
+                height: 220px;
+                margin-bottom: 15px;
+            }
+            .hot-item:last-child {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo" onclick="window.location.href='index.html'">🍰 甜觅世界</div>
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="搜索面包、甜品、咖啡...">
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='enter.html'">登录</button>
+            <button class="nav-btn" onclick="window.location.href='personal.html'">个人中心</button>
+            <button class="nav-btn" onclick="window.location.href='contact.html'">联系我们</button>
+        </div>
+    </div>
+
+    <!-- 优化后：世界热点封面板块（已替换所有跳转链接） -->
+    <div class="world-hot">
+        <h2 class="hot-title">🌍 世界热点 🌍</h2>
+        <div class="hot-card">
+            <div class="hot-content">
+<!-- 提拉米苏封面（跳转至kepu-tilamisu.html） -->
+<div class="hot-item" onclick="window.location.href='kepu-tilamisu.html'">
+    <img src="cakeimages/2tila.png" width="384" height="358">
+<div class="hot-item-img" style="background-image: url('images/tiramisu.jpg');"></div>
+    <div class="hot-item-text">
+        <h3 class="hot-item-title">🍰 提拉米苏的历史</h3>
+        <p class="hot-item-desc">起源于意大利威尼托地区，名字意为“带我走”，是意大利甜品的代表</p>
+        <span class="hot-item-more">点击查看详情 →</span>
+    </div>
+</div>                <!-- 甜点大师封面（跳转至kepu-chef.html） -->
+              <div class="hot-item" onclick="window.location.href='kepu-chef.html'">
+              <img src="kepu-chef/c195781961494d16b3d6b5dbb241709f.jpeg~tplv-a9rns2rl98-downsize_watermark_1_6_b.png" width="384" height="288">
+<div class="hot-item-img" style="background-image: url('images/chef.jpg');"></div>
+                    <div class="hot-item-text">
+                        <h3 class="hot-item-title">👨‍🍳 皮埃尔·埃尔梅</h3>
+                        <p class="hot-item-desc">被称为“甜品界的毕加索”，经典作品“伊斯法罕”风靡全球</p>
+                        <span class="hot-item-more">点击查看详情 →</span>
+                    </div>
+                </div>
+                <!-- 牛角包封面（跳转至kepu-croissant.html） -->
+              <div class="hot-item" onclick="window.location.href='kepu-croissant.html'">
+              <img src="kepu-croissant/b20dc594fa534229a284befbb8d3aa81.jpeg~tplv-a9rns2rl98-downsize_watermark_1_5_b.png" width="384" height="356">
+<div class="hot-item-img" style="background-image: url('images/croissant.jpg');"></div>
+                    <div class="hot-item-text">
+                        <h3 class="hot-item-title">🍞 法式牛角包诞生</h3>
+                        <p class="hot-item-desc">前身是奥地利新月面包，19世纪法国改良后成为经典早餐</p>
+                        <span class="hot-item-more">点击查看详情 →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4个分类卡片一排展示 -->
+    <div class="category-container">
+        <!-- 糕点类 -->
+        <div class="category-card" onclick="window.location.href='cake.html'">
+            <div>
+                <div class="category-icon">🍰</div>
+                <h2 class="category-title">糕点类</h2>
+                <p class="category-desc">草莓蛋糕、提拉米苏、抹茶蛋糕等多款精致糕点</p>
+            </div>
+            <button class="category-btn">进入专区</button>
+        </div>
+
+        <!-- 零食类 -->
+        <div class="category-card" onclick="window.location.href='snack.html'">
+            <div>
+                <div class="category-icon">🍬</div>
+                <h2 class="category-title">零食类</h2>
+                <p class="category-desc">薯片、巧克力、软糖等多款休闲零食</p>
+            </div>
+            <button class="category-btn">进入专区</button>
+        </div>
+
+        <!-- 面包类 -->
+        <div class="category-card" onclick="window.location.href='bread.html'">
+            <div>
+                <div class="category-icon">🍞</div>
+                <h2 class="category-title">面包类</h2>
+                <p class="category-desc">奶油面包、牛角包、全麦面包等多款新鲜面包</p>
+            </div>
+            <button class="category-btn">进入专区</button>
+        </div>
+
+        <!-- 咖啡类 -->
+        <div class="category-card" onclick="window.location.href='coffee.html'">
+            <div>
+                <div class="category-icon">☕</div>
+                <h2 class="category-title">咖啡类</h2>
+                <p class="category-desc">美式、拿铁、摩卡等多款经典咖啡</p>
+            </div>
+            <button class="category-btn">进入专区</button>
+        </div>
+    </div>
+
+    <!-- 甜食人格测试模块 -->
+    <div class="personality-test">
+        <h2 class="test-title">🍭 测试你的甜食人格 🍭</h2>
+        <div class="test-questions">
+            <div class="question-item">
+                <div class="question-text">1. 你最喜欢什么口味的甜食？</div>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption(this, 1)">🍓 酸甜水果味</button>
+                    <button class="option-btn" onclick="selectOption(this, 2)">🍫 浓郁巧克力味</button>
+                    <button class="option-btn" onclick="selectOption(this, 3)">🍵 清新茶味</button>
+                    <button class="option-btn" onclick="selectOption(this, 4)">🥛 醇厚奶香味</button>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">2. 你通常什么时候吃甜食？</div>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption(this, 1)">☀️ 早餐时间</button>
+                    <button class="option-btn" onclick="selectOption(this, 2)">🍪 下午茶时间</button>
+                    <button class="option-btn" onclick="selectOption(this, 3)">🌙 睡前小零食</button>
+                    <button class="option-btn" onclick="selectOption(this, 4)">🎲 想吃就吃</button>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">3. 你吃甜食的习惯是？</div>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption(this, 1)">🥄 慢慢品尝</button>
+                    <button class="option-btn" onclick="selectOption(this, 2)">🍴 大口吃完</button>
+                    <button class="option-btn" onclick="selectOption(this, 3)">🧩 分多次吃完</button>
+                    <button class="option-btn" onclick="selectOption(this, 4)">👥 分享给朋友一起吃</button>
+                </div>
+            </div>
+        </div>
+        <button class="test-submit" onclick="showResult()">查看我的甜食人格</button>
+        <div class="test-result" id="testResult">
+            <h3 class="result-title" id="resultTitle"></h3>
+            <p class="result-desc" id="resultDesc"></p>
+        </div>
+    </div>
+
+    <!-- 用户留言面板 -->
+    <div class="message-board">
+        <h2 class="board-title">💬 甜食爱好者留言板 💬</h2>
+        <div class="message-input">
+            <input type="text" class="message-name" id="messageName" placeholder="你的昵称">
+            <textarea class="message-content" id="messageContent" placeholder="分享你的甜食故事..."></textarea>
+            <button class="message-submit" onclick="addMessage()">发布留言</button>
+        </div>
+        <div class="message-list" id="messageList">
+            <!-- 示例留言 -->
+            <div class="message-item">
+                <div class="message-name-tag">甜食控小甜</div>
+                <div class="message-text">提拉米苏真的太好吃了！每次去甜品店必点～</div>
+                <div class="message-time">2025-01-15 14:30</div>
+            </div>
+            <div class="message-item">
+                <div class="message-name-tag">咖啡不加糖</div>
+                <div class="message-text">推荐大家试试抹茶味的面包，口感超棒！</div>
+                <div class="message-time">2025-01-16 10:20</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer">
+        <h3>📞 联系方式</h3>
+        <p>电话：13378798534</p>
+        <p>邮箱：2307768220@qq.com</p>
+        <p>地址：甜食街88号快乐烘焙坊</p>
+        <p style="margin-top:10px;">© 2025 甜觅世界 保留所有权利</p>
+    </div>
+
+    <script>
+        // 甜食人格测试逻辑
+        let selectedAnswers = {};
+        const resultMap = {
+            1: {
+                title: "🍓 元气水果派 🍓",
+                desc: "你像新鲜的水果一样充满活力，性格开朗阳光，喜欢尝试新鲜事物，对生活充满热情。你的甜食人格代表着积极向上，总能给身边的人带来快乐～"
+            },
+            2: {
+                title: "🍫 沉稳巧克力派 🍫",
+                desc: "你成熟稳重，内心温暖又有深度，不轻易表露情绪但对在乎的人特别用心。你的甜食人格代表着可靠与温柔，是朋友心中的暖心担当～"
+            },
+            3: {
+                title: "🍵 清雅茶味派 🍵",
+                desc: "你清新脱俗，喜欢慢节奏的生活，注重内心的平静与舒适。你的甜食人格代表着淡然与优雅，总能在浮躁的生活中找到属于自己的小美好～"
+            },
+            4: {
+                title: "🥛 软萌奶味派 🥛",
+                desc: "你温柔软糯，性格可爱又治愈，待人真诚友善，是大家都想保护的小可爱。你的甜食人格代表着温暖与治愈，总能融化身边人的不开心～"
+            }
+        };
+
+        // 选择选项
+        function selectOption(btn, value) {
+            const parentOptions = btn.parentElement;
+            Array.from(parentOptions.children).forEach(item => {
+                item.classList.remove('selected');
+            });
+            btn.classList.add('selected');
+            const questionIndex = btn.closest('.question-item').querySelector('.question-text').textContent.charAt(0);
+            selectedAnswers[questionIndex] = value;
+        }
+
+        // 显示测试结果
+        function showResult() {
+            if (Object.keys(selectedAnswers).length < 3) {
+                alert("请回答完所有问题再查看结果哦～");
+                return;
+            }
+
+            const counts = {1:0, 2:0, 3:0, 4:0};
+            Object.values(selectedAnswers).forEach(val => counts[val]++);
+            let maxCount = 0;
+            let resultType = 1;
+            for (let key in counts) {
+                if (counts[key] > maxCount) {
+                    maxCount = counts[key];
+                    resultType = key;
+                }
+            }
+
+            const resultEl = document.getElementById('testResult');
+            const titleEl = document.getElementById('resultTitle');
+            const descEl = document.getElementById('resultDesc');
+            titleEl.textContent = resultMap[resultType].title;
+            descEl.textContent = resultMap[resultType].desc;
+            resultEl.style.display = 'block';
+            resultEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 留言面板逻辑
+        function addMessage() {
+            const nameInput = document.getElementById('messageName');
+            const contentInput = document.getElementById('messageContent');
+            const messageList = document.getElementById('messageList');
+
+            if (!nameInput.value.trim()) {
+                alert("请输入你的昵称～");
+                return;
+            }
+            if (!contentInput.value.trim()) {
+                alert("请输入留言内容～");
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2,0)}-${now.getDate().toString().padStart(2,0)} ${now.getHours().toString().padStart(2,0)}:${now.getMinutes().toString().padStart(2,0)}`;
+            
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message-item';
+            newMessage.innerHTML = `
+                <div class="message-name-tag">${nameInput.value.trim()}</div>
+                <div class="message-text">${contentInput.value.trim()}</div>
+                <div class="message-time">${timeStr}</div>
+            `;
+
+            messageList.insertBefore(newMessage, messageList.firstChild);
+            nameInput.value = '';
+            contentInput.value = '';
+            newMessage.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
